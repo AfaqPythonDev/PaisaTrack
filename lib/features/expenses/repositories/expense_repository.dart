@@ -12,14 +12,7 @@ class ExpenseRepository {
     FirebaseFirestore? firestore,
     FirebaseAuth? auth,
   })  : _firestore = firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance {
-    try {
-      _firestore.settings = const Settings(
-        persistenceEnabled: true,
-        cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
-      );
-    } catch (_) {}
-  }
+        _auth = auth ?? FirebaseAuth.instance;
 
   String get _uid => _auth.currentUser?.uid ?? '';
 
