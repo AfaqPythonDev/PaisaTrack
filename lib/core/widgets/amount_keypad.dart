@@ -74,7 +74,6 @@ class AmountKeypad extends StatelessWidget {
                       elevation: 1,
                       shadowColor: Colors.black.withOpacity(0.04),
                       child: InkWell(
-                        onRadius: 16,
                         borderRadius: BorderRadius.circular(16),
                         onTap: () => _handleKeyTap(key),
                         child: Center(

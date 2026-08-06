@@ -23,7 +23,7 @@ class HomeScreen extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final now = DateTime.now();
     final monthName = DateFormat('MMMM yyyy').format(now);
     final userNameAsync = ref.watch(userNameProvider);
