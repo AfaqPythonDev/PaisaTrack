@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/currency.dart';
+import '../../../models/expense_model.dart';
+import '../../../models/income_model.dart';
 import '../../expenses/providers/expense_provider.dart';
 import '../../income/providers/income_provider.dart';
 import '../providers/savings_provider.dart';
@@ -708,8 +710,8 @@ class _MonthlyBreakdownCard extends StatelessWidget {
 
 class _YearlyMonthsBreakdownList extends StatelessWidget {
   final int selectedYear;
-  final List dynamic allExpenses;
-  final List dynamic allIncomes;
+  final List<ExpenseModel> allExpenses;
+  final List<IncomeModel> allIncomes;
 
   const _YearlyMonthsBreakdownList({
     required this.selectedYear,
