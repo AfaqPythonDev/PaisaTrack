@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../history/screens/history_screen.dart';
 import '../../profile/screens/profile_screen.dart';
+import '../../savings/screens/savings_screen.dart';
 import '../screens/home_screen.dart';
 import 'quick_action_bottom_sheet.dart';
 
@@ -33,6 +34,7 @@ class _MainShellState extends State<MainShell> {
             onNavigateToHistory: () => setState(() => _currentIndex = 1),
           ),
           const HistoryScreen(),
+          const SavingsScreen(),
           const ProfileScreen(),
         ],
       ),
@@ -70,12 +72,18 @@ class _MainShellState extends State<MainShell> {
                 isSelected: _currentIndex == 1,
                 onTap: () => _onTabTapped(1),
               ),
-              const SizedBox(width: 48), // Space for center FAB
+              const SizedBox(width: 36), // Space for center FAB
+              _NavItem(
+                icon: Icons.savings_rounded,
+                label: 'Savings',
+                isSelected: _currentIndex == 2,
+                onTap: () => _onTabTapped(2),
+              ),
               _NavItem(
                 icon: Icons.person_rounded,
                 label: 'Profile',
-                isSelected: _currentIndex == 2,
-                onTap: () => _onTabTapped(2),
+                isSelected: _currentIndex == 3,
+                onTap: () => _onTabTapped(3),
               ),
             ],
           ),
