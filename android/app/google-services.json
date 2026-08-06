@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "100000000000",
-    "project_id": "paisatrack-app",
-    "storage_bucket": "paisatrack-app.appspot.com"
+    "project_number": "149935115777",
+    "project_id": "paisatrack-2dac7",
+    "storage_bucket": "paisatrack-2dac7.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:100000000000:android:a1b2c3d4e5f67890",
+        "mobilesdk_app_id": "1:149935115777:android:abcf9ad55bb6eb03c63a00",
         "android_client_info": {
           "package_name": "com.paisatrack.app"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyD_DummyApiKeyForPaisaTrackBuild"
+          "current_key": "AIzaSyBa2PwFeXfuDOyrxwbu6SoAgzYaan8PIls"
         }
       ],
       "services": {
