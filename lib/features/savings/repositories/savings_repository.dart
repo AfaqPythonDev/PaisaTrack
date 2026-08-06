@@ -25,16 +25,24 @@ class SavingsRepository {
   CollectionReference<Map<String, dynamic>> get _goalsRef =>
       _firestore.collection('users').doc(_uid).collection('goals');
 
-  // Watch Accounts
+  CollectionReference<Map<String, dynamic>> get _savingsTxsRef =>
+      _firestore.collection('users').doc(_uid).collection('savingsTransactions');
+
+  // Watch Accounts (filtered in memory to prevent Firestore composite index errors)
   Stream<List<SavingsAccountModel>> watchAccounts({bool includeArchived = false}) {
     if (_uid.isEmpty) return Stream.value([]);
-    Query<Map<String, dynamic>> query = _accountsRef.orderBy('createdAt', descending: true);
-    if (!includeArchived) {
-      query = query.where('archived', isEqualTo: false);
-    }
-    return query.snapshots().map((snapshot) => snapshot.docs
-        .map((doc) => SavingsAccountModel.fromMap(doc.data(), doc.id))
-        .toList());
+    return _accountsRef
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map((snapshot) {
+      final list = snapshot.docs
+          .map((doc) => SavingsAccountModel.fromMap(doc.data(), doc.id))
+          .toList();
+      if (!includeArchived) {
+        return list.where((acc) => !acc.archived).toList();
+      }
+      return list;
+    });
   }
 
   // Create Account
@@ -65,21 +73,16 @@ class SavingsRepository {
   // Watch Transactions for an Account
   Stream<List<SavingsTransactionModel>> watchTransactions(String accountId) {
     if (_uid.isEmpty) return Stream.value([]);
-    return _accountsRef
-        .doc(accountId)
-        .collection('transactions')
-        .orderBy('date', descending: true)
-        .snapshots()
-        .map((snapshot) => snapshot.docs
-            .map((doc) => SavingsTransactionModel.fromMap(doc.data(), doc.id))
-            .toList());
+    return watchAllTransactions().map((txs) {
+      return txs.where((t) => t.accountId == accountId).toList();
+    });
   }
 
-  // Watch All Transactions Across All Accounts
+  // Watch All Transactions Across All Accounts (uses user savingsTransactions subcollection to avoid collectionGroup permission errors)
   Stream<List<SavingsTransactionModel>> watchAllTransactions() {
     if (_uid.isEmpty) return Stream.value([]);
-    return _firestore
-        .collectionGroup('transactions')
+    return _savingsTxsRef
+        .orderBy('date', descending: true)
         .snapshots()
         .map((snapshot) => snapshot.docs
             .map((doc) => SavingsTransactionModel.fromMap(doc.data(), doc.id))
@@ -106,6 +109,7 @@ class SavingsRepository {
       createdAt: DateTime.now(),
     );
 
+    await _savingsTxsRef.doc(id).set(tx.toMap());
     await _accountsRef.doc(accountId).collection('transactions').doc(id).set(tx.toMap());
   }
 

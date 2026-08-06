@@ -17,13 +17,61 @@ import 'add_goal_dialog.dart';
 class SavingsScreen extends ConsumerWidget {
   const SavingsScreen({super.key});
 
+  void _showAddProgressDialog(BuildContext context, WidgetRef ref, SavingsGoalModel goal) {
+    final controller = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Add Progress to "${goal.goalName}"'),
+        content: TextField(
+          controller: controller,
+          keyboardType: TextInputType.number,
+          autofocus: true,
+          decoration: const InputDecoration(
+            hintText: 'Rs. 0',
+            prefixText: 'Rs. ',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.accentGold,
+              foregroundColor: AppColors.textPrimary,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            onPressed: () {
+              final amt = double.tryParse(controller.text) ?? 0.0;
+              if (amt > 0) {
+                ref.read(savingsRepositoryProvider).addGoalProgress(goal.id, amt);
+                Navigator.of(context).pop();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Goal progress updated ✓'),
+                    backgroundColor: AppColors.accentGold,
+                  ),
+                );
+              }
+            },
+            child: const Text('Add Progress'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final now = DateTime.now();
+    final currentMonth = DateTime(now.year, now.month);
     final accountsAsync = ref.watch(savingsAccountsProvider);
     final allTxsAsync = ref.watch(allSavingsTransactionsProvider);
     final goalsAsync = ref.watch(savingsGoalsProvider);
-    final monthContribAsync = ref.watch(monthSavingsContributionProvider(now));
+    final monthContribAsync = ref.watch(monthSavingsContributionProvider(currentMonth));
 
     final accounts = accountsAsync.asData?.value ?? [];
     final allTxs = allTxsAsync.asData?.value ?? [];
@@ -334,17 +382,20 @@ class SavingsScreen extends ConsumerWidget {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(
-                                    goal.goalName,
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.textPrimary,
+                                  Expanded(
+                                    child: Text(
+                                      goal.goalName,
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.textPrimary,
+                                      ),
                                     ),
                                   ),
                                   if (isBehindPace)
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                      margin: const EdgeInsets.only(right: 8),
                                       decoration: BoxDecoration(
                                         color: AppColors.expense.withOpacity(0.1),
                                         borderRadius: BorderRadius.circular(12),
@@ -358,9 +409,15 @@ class SavingsScreen extends ConsumerWidget {
                                         ),
                                       ),
                                     ),
+                                  IconButton(
+                                    icon: const Icon(Icons.delete_outline_rounded, color: AppColors.textSecondary, size: 20),
+                                    onPressed: () {
+                                      ref.read(savingsRepositoryProvider).deleteGoal(goal.id);
+                                    },
+                                  ),
                                 ],
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: 4),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
@@ -394,9 +451,28 @@ class SavingsScreen extends ConsumerWidget {
                                 ),
                               ),
                               const SizedBox(height: 8),
-                              Text(
-                                daysLeft > 0 ? '$daysLeft days remaining' : 'Target date reached',
-                                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    daysLeft > 0 ? '$daysLeft days remaining' : 'Target date reached',
+                                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                                  ),
+                                  if (goal.accountId == null)
+                                    TextButton.icon(
+                                      style: TextButton.styleFrom(
+                                        padding: EdgeInsets.zero,
+                                        minimumSize: Size.zero,
+                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                      ),
+                                      onPressed: () => _showAddProgressDialog(context, ref, goal),
+                                      icon: const Icon(Icons.add, size: 14, color: AppColors.accentGold),
+                                      label: const Text(
+                                        'Add Progress',
+                                        style: TextStyle(fontSize: 12, color: AppColors.accentGold, fontWeight: FontWeight.bold),
+                                      ),
+                                    ),
+                                ],
                               ),
                             ],
                           ),
