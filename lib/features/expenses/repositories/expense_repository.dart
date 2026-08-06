@@ -31,17 +31,9 @@ class ExpenseRepository {
 
   Stream<List<ExpenseModel>> watchExpensesForMonth(DateTime month) {
     if (_uid.isEmpty) return Stream.value([]);
-    final startOfMonth = DateTime(month.year, month.month, 1);
-    final endOfMonth = DateTime(month.year, month.month + 1, 0, 23, 59, 59);
-
-    return _expensesRef
-        .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfMonth))
-        .where('date', isLessThanOrEqualTo: Timestamp.fromDate(endOfMonth))
-        .orderBy('date', descending: true)
-        .snapshots()
-        .map((snapshot) => snapshot.docs
-            .map((doc) => ExpenseModel.fromMap(doc.data(), doc.id))
-            .toList());
+    return watchAllExpenses().map((expenses) => expenses
+        .where((e) => e.date.year == month.year && e.date.month == month.month)
+        .toList());
   }
 
   Future<void> addExpense({

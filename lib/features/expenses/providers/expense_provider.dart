@@ -14,7 +14,8 @@ final allExpensesProvider = StreamProvider<List<ExpenseModel>>((ref) {
 final monthExpensesProvider =
     StreamProvider.family<List<ExpenseModel>, DateTime>((ref, month) {
   final repo = ref.watch(expenseRepositoryProvider);
-  return repo.watchExpensesForMonth(month);
+  final normalizedMonth = DateTime(month.year, month.month);
+  return repo.watchExpensesForMonth(normalizedMonth);
 });
 
 final selectedMonthProvider = StateProvider<DateTime>((ref) => DateTime.now());

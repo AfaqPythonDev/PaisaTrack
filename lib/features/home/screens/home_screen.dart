@@ -25,12 +25,13 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final now = DateTime.now();
+    final currentMonth = DateTime(now.year, now.month);
     final monthName = DateFormat('MMMM yyyy').format(now);
     final userNameAsync = ref.watch(userNameProvider);
 
-    final expensesAsync = ref.watch(monthExpensesProvider(now));
-    final incomesAsync = ref.watch(monthIncomesProvider(now));
-    final monthSavingsAsync = ref.watch(monthSavingsContributionProvider(now));
+    final expensesAsync = ref.watch(monthExpensesProvider(currentMonth));
+    final incomesAsync = ref.watch(monthIncomesProvider(currentMonth));
+    final monthSavingsAsync = ref.watch(monthSavingsContributionProvider(currentMonth));
 
     final expenses = expensesAsync.asData?.value ?? [];
     final incomes = incomesAsync.asData?.value ?? [];

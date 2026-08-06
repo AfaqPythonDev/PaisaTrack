@@ -31,17 +31,9 @@ class IncomeRepository {
 
   Stream<List<IncomeModel>> watchIncomesForMonth(DateTime month) {
     if (_uid.isEmpty) return Stream.value([]);
-    final startOfMonth = DateTime(month.year, month.month, 1);
-    final endOfMonth = DateTime(month.year, month.month + 1, 0, 23, 59, 59);
-
-    return _incomesRef
-        .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfMonth))
-        .where('date', isLessThanOrEqualTo: Timestamp.fromDate(endOfMonth))
-        .orderBy('date', descending: true)
-        .snapshots()
-        .map((snapshot) => snapshot.docs
-            .map((doc) => IncomeModel.fromMap(doc.data(), doc.id))
-            .toList());
+    return watchAllIncomes().map((incomes) => incomes
+        .where((i) => i.date.year == month.year && i.date.month == month.month)
+        .toList());
   }
 
   Future<void> addIncome({

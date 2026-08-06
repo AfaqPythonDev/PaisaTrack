@@ -39,13 +39,11 @@ final allSavingsTransactionsProvider = StreamProvider<List<SavingsTransactionMod
 final monthSavingsContributionProvider =
     StreamProvider.family<double, DateTime>((ref, month) {
   final repo = ref.watch(savingsRepositoryProvider);
+  final normalizedMonth = DateTime(month.year, month.month);
   return repo.watchAllTransactions().map((txs) {
-    final startOfMonth = DateTime(month.year, month.month, 1);
-    final endOfMonth = DateTime(month.year, month.month + 1, 0, 23, 59, 59);
-
     final monthTxs = txs.where((t) =>
-        t.date.isAfter(startOfMonth.subtract(const Duration(seconds: 1))) &&
-        t.date.isBefore(endOfMonth));
+        t.date.year == normalizedMonth.year &&
+        t.date.month == normalizedMonth.month);
 
     double deposits = 0.0;
     double withdrawals = 0.0;

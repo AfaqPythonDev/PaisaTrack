@@ -14,5 +14,6 @@ final allIncomesProvider = StreamProvider<List<IncomeModel>>((ref) {
 final monthIncomesProvider =
     StreamProvider.family<List<IncomeModel>, DateTime>((ref, month) {
   final repo = ref.watch(incomeRepositoryProvider);
-  return repo.watchIncomesForMonth(month);
+  final normalizedMonth = DateTime(month.year, month.month);
+  return repo.watchIncomesForMonth(normalizedMonth);
 });
