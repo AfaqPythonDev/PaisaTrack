@@ -2,23 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/currency.dart';
+import '../../../core/widgets/stat_card.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../expenses/providers/expense_provider.dart';
 import '../../income/providers/income_provider.dart';
-import '../../savings/providers/savings_provider.dart';
 import '../widgets/balance_hero_card.dart';
-import '../widgets/spent_vs_saved_cards.dart';
 import '../widgets/recent_transactions_list.dart';
 
 class HomeScreen extends ConsumerWidget {
   final VoidCallback onNavigateToHistory;
-  final VoidCallback onNavigateToSavings;
   final Function(Object item)? onEditTransaction;
 
   const HomeScreen({
     super.key,
     required this.onNavigateToHistory,
-    required this.onNavigateToSavings,
     this.onEditTransaction,
   });
 
@@ -31,11 +29,9 @@ class HomeScreen extends ConsumerWidget {
 
     final expensesAsync = ref.watch(monthExpensesProvider(currentMonth));
     final incomesAsync = ref.watch(monthIncomesProvider(currentMonth));
-    final monthSavingsAsync = ref.watch(monthSavingsContributionProvider(currentMonth));
 
     final expenses = expensesAsync.asData?.value ?? [];
     final incomes = incomesAsync.asData?.value ?? [];
-    final savedThisMonth = monthSavingsAsync.asData?.value ?? 0.0;
 
     final totalIncome = incomes.fold<double>(0.0, (sum, i) => sum + i.amount);
     final totalExpense = expenses.fold<double>(0.0, (sum, e) => sum + e.amount);
@@ -120,12 +116,14 @@ class HomeScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 children: [
-                  // Spent vs Saved Side-by-Side Cards (NEVER COMBINED!)
-                  SpentVsSavedCards(
-                    spentAmount: totalExpense,
-                    savedAmount: savedThisMonth,
-                    onSpentTap: onNavigateToHistory,
-                    onSavedTap: onNavigateToSavings,
+                  // Spent This Month Card
+                  StatCard(
+                    title: 'Spent this month',
+                    amount: CurrencyUtils.formatPKR(totalExpense),
+                    icon: Icons.trending_down_rounded,
+                    iconColor: AppColors.expense,
+                    iconBgColor: const Color(0xFFFCE8E6),
+                    onTap: onNavigateToHistory,
                   ),
 
                   const SizedBox(height: 24),

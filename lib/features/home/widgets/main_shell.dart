@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../history/screens/history_screen.dart';
-import '../../savings/screens/savings_screen.dart';
 import '../../profile/screens/profile_screen.dart';
 import '../screens/home_screen.dart';
 import 'quick_action_bottom_sheet.dart';
@@ -21,12 +20,7 @@ class _MainShellState extends State<MainShell> {
   }
 
   void _openQuickAction() {
-    QuickActionBottomSheet.show(
-      context,
-      onAddSavingTap: () {
-        setState(() => _currentIndex = 2); // Switch to Savings Tab
-      },
-    );
+    QuickActionBottomSheet.show(context);
   }
 
   @override
@@ -37,10 +31,8 @@ class _MainShellState extends State<MainShell> {
         children: [
           HomeScreen(
             onNavigateToHistory: () => setState(() => _currentIndex = 1),
-            onNavigateToSavings: () => setState(() => _currentIndex = 2),
           ),
           const HistoryScreen(),
-          const SavingsScreen(),
           const ProfileScreen(),
         ],
       ),
@@ -80,16 +72,10 @@ class _MainShellState extends State<MainShell> {
               ),
               const SizedBox(width: 48), // Space for center FAB
               _NavItem(
-                icon: Icons.account_balance_rounded,
-                label: 'Savings',
-                isSelected: _currentIndex == 2,
-                onTap: () => _onTabTapped(2),
-              ),
-              _NavItem(
                 icon: Icons.person_rounded,
                 label: 'Profile',
-                isSelected: _currentIndex == 3,
-                onTap: () => _onTabTapped(3),
+                isSelected: _currentIndex == 2,
+                onTap: () => _onTabTapped(2),
               ),
             ],
           ),

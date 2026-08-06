@@ -13,7 +13,6 @@ class MonthlyHistoryView extends StatefulWidget {
   final List<IncomeModel> monthIncomes;
   final List<ExpenseModel> allExpenses;
   final List<IncomeModel> allIncomes;
-  final double savedThisMonth;
   final DateTime selectedMonth;
   final ValueChanged<DateTime> onMonthChanged;
 
@@ -23,7 +22,6 @@ class MonthlyHistoryView extends StatefulWidget {
     required this.monthIncomes,
     required this.allExpenses,
     required this.allIncomes,
-    required this.savedThisMonth,
     required this.selectedMonth,
     required this.onMonthChanged,
   });
@@ -96,44 +94,34 @@ class _MonthlyHistoryViewState extends State<MonthlyHistoryView> {
 
           const SizedBox(height: 16),
 
-          // 4 Summary Grid Cards
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            childAspectRatio: 2.1,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
+          // 3 Summary Cards
+          Row(
             children: [
-              // Total Income
-              _SummaryMiniCard(
-                title: 'Total Income',
-                amount: CurrencyUtils.formatPKR(totalIncome),
-                color: AppColors.income,
-                icon: Icons.south_west_rounded,
+              Expanded(
+                child: _SummaryMiniCard(
+                  title: 'Total Income',
+                  amount: CurrencyUtils.formatPKR(totalIncome),
+                  color: AppColors.income,
+                  icon: Icons.south_west_rounded,
+                ),
               ),
-              // Total Expense
-              _SummaryMiniCard(
-                title: 'Total Spent',
-                amount: CurrencyUtils.formatPKR(totalExpense),
-                color: AppColors.expense,
-                icon: Icons.north_east_rounded,
-              ),
-              // Monthly Balance (RED IF NEGATIVE!)
-              _SummaryMiniCard(
-                title: 'Net Balance',
-                amount: CurrencyUtils.formatPKR(netBalance),
-                color: isNegative ? AppColors.expense : AppColors.primary,
-                icon: isNegative ? Icons.warning_rounded : Icons.account_balance_wallet_rounded,
-              ),
-              // Total Saved (Separate card!)
-              _SummaryMiniCard(
-                title: 'Saved Month',
-                amount: CurrencyUtils.formatPKR(widget.savedThisMonth),
-                color: AppColors.savings,
-                icon: Icons.savings_rounded,
+              const SizedBox(width: 10),
+              Expanded(
+                child: _SummaryMiniCard(
+                  title: 'Total Spent',
+                  amount: CurrencyUtils.formatPKR(totalExpense),
+                  color: AppColors.expense,
+                  icon: Icons.north_east_rounded,
+                ),
               ),
             ],
+          ),
+          const SizedBox(height: 10),
+          _SummaryMiniCard(
+            title: 'Net Balance',
+            amount: CurrencyUtils.formatPKR(netBalance),
+            color: isNegative ? AppColors.expense : AppColors.primary,
+            icon: isNegative ? Icons.warning_rounded : Icons.account_balance_wallet_rounded,
           ),
 
           const SizedBox(height: 24),

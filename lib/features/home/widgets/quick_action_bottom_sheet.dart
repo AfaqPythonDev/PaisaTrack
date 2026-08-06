@@ -4,15 +4,13 @@ import '../../expenses/screens/add_expense_screen.dart';
 import '../../income/screens/add_income_screen.dart';
 
 class QuickActionBottomSheet extends StatelessWidget {
-  final VoidCallback? onAddSavingTap;
+  const QuickActionBottomSheet({super.key});
 
-  const QuickActionBottomSheet({super.key, this.onAddSavingTap});
-
-  static void show(BuildContext context, {VoidCallback? onAddSavingTap}) {
+  static void show(BuildContext context) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (context) => QuickActionBottomSheet(onAddSavingTap: onAddSavingTap),
+      builder: (context) => const QuickActionBottomSheet(),
     );
   }
 
@@ -80,21 +78,6 @@ class QuickActionBottomSheet extends StatelessWidget {
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const AddIncomeScreen()),
               );
-            },
-          ),
-          const SizedBox(height: 12),
-
-          // Giant Button 3: Add Saving
-          _ActionButton(
-            label: 'Add Saving / Deposit',
-            icon: Icons.account_balance_rounded,
-            color: AppColors.savings,
-            bgColor: AppColors.savings.withOpacity(0.08),
-            onTap: () {
-              Navigator.of(context).pop();
-              if (onAddSavingTap != null) {
-                onAddSavingTap!();
-              }
             },
           ),
           const SizedBox(height: 16),

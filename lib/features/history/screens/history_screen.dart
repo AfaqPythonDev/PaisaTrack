@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../expenses/providers/expense_provider.dart';
 import '../../income/providers/income_provider.dart';
-import '../../savings/providers/savings_provider.dart';
 import '../widgets/daily_history_view.dart';
 import '../widgets/monthly_history_view.dart';
 
@@ -24,13 +23,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final allIncomesAsync = ref.watch(allIncomesProvider);
     final monthExpensesAsync = ref.watch(monthExpensesProvider(_selectedMonth));
     final monthIncomesAsync = ref.watch(monthIncomesProvider(_selectedMonth));
-    final savedMonthAsync = ref.watch(monthSavingsContributionProvider(_selectedMonth));
 
     final allExpenses = allExpensesAsync.asData?.value ?? [];
     final allIncomes = allIncomesAsync.asData?.value ?? [];
     final monthExpenses = monthExpensesAsync.asData?.value ?? [];
     final monthIncomes = monthIncomesAsync.asData?.value ?? [];
-    final savedThisMonth = savedMonthAsync.asData?.value ?? 0.0;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -118,7 +115,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               monthIncomes: monthIncomes,
               allExpenses: allExpenses,
               allIncomes: allIncomes,
-              savedThisMonth: savedThisMonth,
               selectedMonth: _selectedMonth,
               onMonthChanged: (m) => setState(() => _selectedMonth = m),
             ),
